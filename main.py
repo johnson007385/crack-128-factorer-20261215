@@ -24,6 +24,7 @@ the hidden tests:
 Standard library only, fully deterministic.
 """
 
+import functools
 import math
 import os
 
@@ -52,7 +53,11 @@ P1_STAGES = (
 )
 
 
+@functools.lru_cache(maxsize=None)
 def is_prime(n):
+    # Cached: the same subproblem remainder can recur across the
+    # 128 inputs (shared factors, squares), and Miller-Rabin with
+    # seven bases is the priciest per-number check before rho.
     bases = (2, 7, 61) if n < 4294967296 else BASES7
     d = n - 1
     s = (d & -d).bit_length() - 1
